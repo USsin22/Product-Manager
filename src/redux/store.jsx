@@ -1,10 +1,10 @@
 // redux/store.js 
 import { configureStore } from '@reduxjs/toolkit'; 
-import counterReducer from './counterSlice'; 
+import todoreducer from './TodoSlice'; 
 
 const store = configureStore({ 
   reducer: { 
-    counter: counterReducer 
+    todos: todoreducer, 
   } 
 }); 
  
