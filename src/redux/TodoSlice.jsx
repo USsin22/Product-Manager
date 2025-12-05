@@ -1,29 +1,70 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, nanoid } from "@reduxjs/toolkit";
 
 const todoSlice = createSlice({
-  name: "todos",
+  name: "products",
   initialState: {
-    taskInput: "", 
-    todos: [],     
+    nameInput: "",
+    quantityInput: 1,
+    products: [],
+    editIndex: null,
   },
   reducers: {
-    setTaskInput: (state, action) => {
-      state.taskInput = action.payload;
+    setNameInput: (state, action) => {
+      state.nameInput = action.payload;
     },
-    addTodo: (state) => {
-      if(state.taskInput.trim() === "") return;
-      state.todos.push({ text: state.taskInput, completed: false });
-      state.taskInput = ""; 
+    setQuantityInput: (state, action) => {
+      state.quantityInput = action.payload;
     },
-    toggleTodo: (state, action) => {
-      const todo = state.todos[action.payload];
-      if(todo) todo.completed = !todo.completed;
+    setEditIndex: (state, action) => {
+      
+      state.editIndex = action.payload;
+      
+      if (action.payload !== null && state.products[action.payload]) {
+        state.nameInput = state.products[action.payload].name;
+        state.quantityInput = state.products[action.payload].quantity;
+      }
     },
-    deleteTodo: (state, action) => {
-      state.todos = state.todos.filter((_, index) => index !== action.payload);
+    addProduct: (state) => {
+      if (state.nameInput.trim() === "") return;
+
+      if (state.editIndex !== null) {
+        const idx = state.editIndex;
+        if (state.products[idx]) {
+          state.products[idx].name = state.nameInput;
+          state.products[idx].quantity = state.quantityInput;
+        }
+        state.nameInput = "";
+        state.quantityInput = 1;
+        state.editIndex = null;
+      } else {
+        state.products.push({ id: nanoid(), name: state.nameInput, quantity: state.quantityInput });
+        state.nameInput = "";
+        state.quantityInput = 1;
+      }
+    },
+    incrementQuantity: (state, action) => {
+      const product = state.products[action.payload];
+      if (product) product.quantity++;
+    },
+    decrementQuantity: (state, action) => {
+        const product = state.products[action.payload];
+        if (product && product.quantity > 0) product.quantity--;
+    },
+    deleteProduct: (state, action) => {
+      const removedIndex = action.payload;
+      state.products = state.products.filter((_, index) => index !== removedIndex);
+      
+      if (state.editIndex !== null) {
+        if (state.editIndex === removedIndex) {
+          state.editIndex = null;
+          state.nameInput = "";
+        } else if (state.editIndex > removedIndex) {
+          state.editIndex = state.editIndex - 1;
+        }
+      }
     },
   },
 });
 
-export const { setTaskInput, addTodo, toggleTodo, deleteTodo } = todoSlice.actions;
+export const { setNameInput, setQuantityInput, setEditIndex, addProduct, incrementQuantity, decrementQuantity, deleteProduct } = todoSlice.actions;
 export default todoSlice.reducer;

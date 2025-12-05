@@ -1,37 +1,49 @@
 import { useSelector, useDispatch } from "react-redux";
-import { setTaskInput, addTodo, toggleTodo, deleteTodo } from "./redux/TodoSlice";
+import { setNameInput, setQuantityInput, setEditIndex, addProduct, incrementQuantity, decrementQuantity, deleteProduct } from "./redux/TodoSlice";
 // import Input from "./input";
 import styled from 'styled-components';
 // import Card from './card'
 
 function App() {
   const dispatch = useDispatch();
-  const taskInput = useSelector((state) => state.todos.taskInput);
-  const todos = useSelector((state) => state.todos.todos);
+  const nameInput = useSelector((state) => state.todos.nameInput);
+  const quantityInput = useSelector((state) => state.todos.quantityInput);
+  const products = useSelector((state) => state.todos.products);
+  const editIndex = useSelector((state) => state.todos.editIndex);
 
   return (
-    <div className="d-flex justify-content-center align-items-center min-vh-100" style={{display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#f0f4f8'}}>
+    <div className="d-flex justify-content-center align-items-center min-vh-100 " style={{display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', background: '#f0f4f8'}}>
     
-      <div className= "bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
-        <h1 className="text-2xl font-bold mb-4 text-center">My To-Do App</h1>
+      <div className= "bg-white p-6 rounded-lg shadow-lg ">
+        <h1 className="text-2xl font-bold mb-4 text-center">Product Manager</h1>
 
         <div className="flex gap-2 mb-4 justify-content-center">
           
 
 <StyledWrapper>
       <div className="form">
-        <input className="input" placeholder="Type your text" required type="text"   value={taskInput}  
-            onChange={(e) => dispatch(setTaskInput(e.target.value))}
-            onKeyDown={(e) => e.key === "Enter" && dispatch(addTodo())}/>
+        <input className="input" placeholder="Product name" required type="text"   value={nameInput}  
+            onChange={(e) => dispatch(setNameInput(e.target.value))}
+            onKeyDown={(e) => e.key === "Enter" && dispatch(addProduct())}/>
         <span className="input-border" />
+        
+      </div>
+    </StyledWrapper>
+    <StyledWrapper>
+      <div className="form">
+        <input className="inputt" placeholder="Quantity" required type="number"   value={quantityInput}   
+            onChange={(e) => dispatch(setQuantityInput(Number(e.target.value)))}
+            onKeyDown={(e) => e.key === "Enter" && dispatch(addProduct())}/>
+        <span className="input-border" />
+
       </div>
     </StyledWrapper>
           
 <button
   className="font-sans flex justify-center gap-2 items-center mx-auto shadow-xl text-lg text-gray-50 bg-[#00f] backdrop-blur-md lg:font-semibold isolation-auto border-gray-50 before:absolute before:w-full before:transition-all before:duration-700 before:hover:w-full before:-left-full before:hover:left-0 before:rounded-full before:bg-[#FFFFFF] hover:text-black before:-z-10 before:aspect-square before:hover:scale-200 before:hover:duration-500 relative z-10 px-4 py-2 overflow-hidden border-2 rounded-full group"
-  type="submit" onClick={() => dispatch(addTodo())}
+  type="submit" onClick={() => dispatch(addProduct())}
 >
-Add
+{editIndex !== null ? "Save" : "Add"}
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 16 19"
@@ -48,23 +60,25 @@ Add
         </div>
 
         <ul className="space-y-2">
-          {todos.map((todo, index) => (
-            <li key={index} className="flex justify-between items-center bg-gray-50 p-2 rounded">
-              <span
-                className={`flex-1 cursor-pointer ${todo.completed ? "line-through text-gray-400" : ""}`}
-                onClick={() => dispatch(toggleTodo(index))}
-              >
-                {todo.text}
+          {products.map((product, index) => (
+            <li key={product.id} className="flex justify-between items-center bg-gray-50 p-2 rounded">
+              <span className="flex-1">
+                {product.name} (Q: {product.quantity})
               </span>
+              <div className="flex items-center">
+                <button className="text-lg font-bold px-2" onClick={() => dispatch(decrementQuantity(index))}>-</button>
+                <button className="text-lg font-bold px-2" onClick={() => dispatch(incrementQuantity(index))}>+</button>
+              </div>
               <button
-                className="toggle-btn font-sans flex justify-center items-center mx-2 px-4 py-1 rounded-full shadow text-white bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-700 hover:to-blue-500 transition duration-300 border border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                onClick={() => dispatch(toggleTodo(index))}
+                className="text-sm text-gray-700 mr-2 px-3 py-1 rounded bg-gray-100 hover:bg-gray-200"
+                onClick={() => dispatch(setEditIndex(index))}
               >
-                {todo.completed ? "Undo" : "Complete"}
+                Edit
               </button>
+              
               <button
                 className="text-red-500 hover:text-red-700"
-                onClick={() => dispatch(deleteTodo(index))}
+                onClick={() => dispatch(deleteProduct(index))}
               >
                 ✕
               </button>
@@ -101,9 +115,9 @@ const StyledWrapper = styled.div`
    padding-block: 0.7em;
    border: none;
    border-bottom: var(--border-height) solid var(--border-before-color);
-  }
+  } 
   /* styling of animated border */
-  .input-border {
+   .input-border {
    position: absolute;
    background: var(--border-after-color);
    width: 0%;
